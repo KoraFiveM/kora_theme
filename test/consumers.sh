@@ -38,7 +38,10 @@ grep -Pzq ':where\(html, body\) \{[^}]*background:[[:space:]]*transparent[[:spac
 for resource in $consumers; do
     root="$resources/$resource"
     manifest="$root/fxmanifest.lua"
-    grep -Eq "dependency ['\"]kora_theme['\"]" "$manifest" || fail "$resource has no direct kora_theme dependency"
+    # Accept `dependency 'kora_theme'` and a `dependencies { ... 'kora_theme' ... }` block.
+    grep -Eq "dependency ['\"]kora_theme['\"]" "$manifest" \
+      || awk '/dependencies[[:space:]]*\{/ { in_block = 1 } in_block && /['"'"'"]kora_theme['"'"'"]/ { found = 1 } in_block && /\}/ { in_block = 0 } END { exit !found }' "$manifest" \
+      || fail "$resource has no direct kora_theme dependency"
 done
 
 for resource in $bridge_consumers; do
