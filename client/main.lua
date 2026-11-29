@@ -96,6 +96,10 @@ local function openPicker()
     SendNUIMessage({ action = 'kora_theme:open', data = pickerState() })
 end
 
+AddEventHandler('onClientResourceStop', function(resource)
+    if resource == GetCurrentResourceName() then closePicker() end
+end)
+
 if ENABLED then selectedColour = normaliseHex(GetResourceKvpString(KVP_KEY)) end
 
 exports('getPlayerTheme', getPlayerTheme)
