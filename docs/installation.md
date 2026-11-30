@@ -28,9 +28,9 @@ game 'gta5'
 lua54 'yes'
 
 name 'kora_theme'
-author 'qbcore2'
+author 'Jamie'
 version '0.2.0'
-description 'Shared design tokens and browser styling for qbcore2 resources'
+description 'Shared design tokens and browser styling for Kora resources'
 
 ui_page 'web/index.html'
 
