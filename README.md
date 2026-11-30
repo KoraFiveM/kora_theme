@@ -18,6 +18,15 @@ refresh behavior. A loading screen whose frame is permanently shut down does
 not keep that Lua bridge, and headless AppShell consumers pass their accent to
 kora_lib instead of sending NUI messages from their own resource.
 
+## Install
+
+1. Install with the [Kora installer](https://github.com/KoraFiveM/kora-installer) or the [txAdmin recipe](https://github.com/KoraFiveM/txAdminRecipe), or copy this folder into your `resources` directory. Keep the folder name `kora_theme`.
+2. It has no dependencies. Add `ensure kora_theme` to your `server.cfg` before `kora_lib` and every resource with a UI.
+
+## Configuration
+
+Colours, radius and shadows live in `theme.json` (see below). `config.lua` (`KoraThemeConfig`) only holds behaviour: `playerTheme.enabled` (whether players may pick their own accent colour with `/theme`) and `fonts` (the font for each UI slot).
+
 ## One source of truth: theme.json
 
 **Server owners only ever edit `theme.json`, then restart `kora_theme`.** No
