@@ -4,9 +4,11 @@ set -eu
 workspace=$(CDPATH= cd -- "$(dirname "$0")/../../../.." && pwd)
 resources="$workspace/resources/[test]"
 page_consumers="kora_cards kora_chat kora_clothing kora_hud kora_inventory kora_lib kora_loading kora_multichar kora_phone"
-bridge_consumers="kora_cards kora_chat kora_clothing kora_hud kora_inventory kora_lib kora_multichar kora_phone"
+bridge_consumers="kora_cards kora_chat kora_clothing kora_hud kora_inventory kora_lib kora_multichar kora_phone kora_emotemenu kora_taxi"
+# Hand-written pages (no Vite build) that link theme.css/theme.js directly.
+plain_consumers="kora_emotemenu kora_taxi"
 headless_apps="kora_banking kora_dispatch kora_garages kora_multijob"
-consumers="$page_consumers $headless_apps"
+consumers="$page_consumers $plain_consumers $headless_apps"
 
 fail() {
   echo "kora_theme consumer check: $*" >&2
@@ -36,7 +38,10 @@ grep -Pzq ':where\(html, body\) \{[^}]*background:[[:space:]]*transparent[[:spac
 for resource in $consumers; do
     root="$resources/$resource"
     manifest="$root/fxmanifest.lua"
-    grep -Eq "dependency ['\"]kora_theme['\"]" "$manifest" || fail "$resource has no direct kora_theme dependency"
+    # Accept `dependency 'kora_theme'` and a `dependencies { ... 'kora_theme' ... }` block.
+    grep -Eq "dependency ['\"]kora_theme['\"]" "$manifest" \
+      || awk '/dependencies[[:space:]]*\{/ { in_block = 1 } in_block && /['"'"'"]kora_theme['"'"'"]/ { found = 1 } in_block && /\}/ { in_block = 0 } END { exit !found }' "$manifest" \
+      || fail "$resource has no direct kora_theme dependency"
 done
 
 for resource in $bridge_consumers; do
@@ -57,7 +62,7 @@ for resource in $page_consumers; do
   else
     source_html="$root/web/index.html"
     built_html="$root/web/build/index.html"
-    grep -Eq "import [A-Za-z_]+ from ['\"]\.\./\.\./kora_theme/vite-plugin\.mjs['\"]" "$root/web/vite.config.ts" || fail "$resource does not use kora_theme's Vite helper"
+    grep -Eq "kora_theme/vite-plugin\.mjs" "$root/web/vite.config.ts" || fail "$resource does not use kora_theme's Vite helper"
   fi
 
   grep -Eq "KORA_THEME_BASE.*theme\.css|cfx-nui-kora_theme/theme\.css" "$source_html" || fail "$resource source HTML does not link theme.css"
@@ -72,6 +77,16 @@ grep -Pzq 'html,[[:space:]]*\nbody \{[^}]*background:[[:space:]]*transparent[[:s
 grep -Pzq '\.screen \{[^}]*background:[[:space:]]*transparent' "$resources/kora_loading/html/style.css" \
   || fail "kora_loading must not paint an opaque fullscreen screen"
 
+for resource in $plain_consumers; do
+  case "$resource" in
+    kora_emotemenu) source_html="$resources/$resource/ui/index.html"; built_html="$resources/$resource/ui/dist/index.html" ;;
+    kora_taxi) source_html="$resources/$resource/html/meter.html"; built_html="$source_html" ;;
+  esac
+  grep -Eq "https://cfx-nui-kora_theme/theme\.css" "$source_html" || fail "$resource source HTML does not link theme.css"
+  grep -Eq "https://cfx-nui-kora_theme/theme\.js\?v=5" "$source_html" || fail "$resource source HTML does not load theme.js?v=5"
+  grep -Eq "https://cfx-nui-kora_theme/theme\.js" "$built_html" || fail "$resource build omitted theme.js"
+done
+
 reserved='--(background|foreground|card|card-foreground|popover|popover-foreground|primary|primary-foreground|secondary|secondary-foreground|muted|muted-foreground|accent|accent-foreground|destructive|danger|border|border-strong|input|ring|brand-hover|brand-pressed|brand-soft|brand-border|surface|surface-raised|surface-panel|surface-hover|control-border|control-border-hover|success|warning|info|armour|radius|shadow-low|shadow-floating|shadow-modal)[[:space:]]*:'
 for resource in $page_consumers; do
   [ "$resource" = "kora_loading" ] && source_root="$resources/$resource/html" || source_root="$resources/$resource/web/src"
@@ -80,4 +95,18 @@ for resource in $page_consumers; do
   fi
 done
 
-echo "kora_theme consumers: 13 resources verified"
+# Hardcoded colours and fonts: consumer stylesheets must use theme tokens.
+# Data-driven colours live in TS/TSX (priority colours, cover art) and are not
+# checked; kora_loading carries the synced theme copy by design.
+for resource in $consumers; do
+  [ "$resource" = "kora_loading" ] && continue
+  for dir in web/src ui/src html; do
+    [ -d "$resources/$resource/$dir" ] || continue
+    if grep -rnE --include=*.css -e '#[0-9a-fA-F]{3,8}\b' -e '@font-face' -e 'font-family:[[:space:]]*[^v[:space:]]' "$resources/$resource/$dir" \
+      | grep -vE 'font-family:[[:space:]]*(inherit|var\()'; then
+      fail "$resource hardcodes a colour or font; use theme tokens (hsl(var(--token)), var(--font-*))"
+    fi
+  done
+done
+
+echo "kora_theme consumers: 15 resources verified"
