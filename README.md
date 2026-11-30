@@ -9,7 +9,7 @@
 
 # kora_theme
 
-Shared dark design system for qbcore2 browser UIs. Start this resource before
+Shared dark design system for Kora framework browser UIs. Start this resource before
 all UI resources and declare `dependency 'kora_theme'` in each consumer.
 
 Browser pages load `https://cfx-nui-kora_theme/theme.css` and `theme.js`. Resources
@@ -169,3 +169,7 @@ complete map also contains the resolved `font-sans`, `font-heading` and
 focus, selection, and motion tokens defined by `theme.css`.
 
 Full documentation (installation, how to use, commands, API reference, configuration, events, tokens) lives in [`docs/`](docs/index.md).
+
+## Licence
+
+GPL-3.0, see [LICENSE](LICENSE).
