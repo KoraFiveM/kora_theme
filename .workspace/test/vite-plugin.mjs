@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import kora_theme from "../vite-plugin.mjs"
+import kora_theme from "../../vite-plugin.mjs"
 
 const production = kora_theme()
 production.configResolved({ command: "build" })

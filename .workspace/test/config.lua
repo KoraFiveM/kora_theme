@@ -1,7 +1,7 @@
 -- config.lua registers KoraThemeConfig with kora_lib's /config bridge. Runs the
 -- registration against a recording bridge, and against the real kora_lib
 -- consumer bridge when a kora_lib checkout sits next to this resource.
-local root = debug.getinfo(1, 'S').source:sub(2):match('(.*/)') .. '../'
+local root = debug.getinfo(1, 'S').source:sub(2):match('(.*/)') .. '../../'
 local assertions = 0
 local function equal(actual, expected, message)
     assertions = assertions + 1
@@ -26,7 +26,7 @@ _G.LoadResourceFile = function(resource, path)
     if resource == 'kora_lib' then return bridgeSource end
     return read(root .. path)
 end
-dofile(root .. 'test/json.lua')
+dofile(root .. '.workspace/test/json.lua')
 dofile(root .. 'theme_loader.lua')
 
 -- Recording bridge: captures descriptors, change handlers and the adopted table.

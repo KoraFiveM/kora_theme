@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 set -eu
 
-workspace=$(CDPATH= cd -- "$(dirname "$0")/../../../.." && pwd)
+workspace=$(CDPATH= cd -- "$(dirname "$0")/../../../../.." && pwd)
 resources="$workspace/resources/[test]"
 page_consumers="kora_cards kora_chat kora_clothing kora_hud kora_inventory kora_lib kora_loading kora_multichar kora_phone"
 bridge_consumers="kora_cards kora_chat kora_clothing kora_hud kora_inventory kora_lib kora_multichar kora_phone kora_emotemenu kora_taxi"

@@ -1,4 +1,4 @@
-local root = debug.getinfo(1, 'S').source:sub(2):match('(.*/)') .. '../'
+local root = debug.getinfo(1, 'S').source:sub(2):match('(.*/)') .. '../../'
 local registered = {}
 
 _G.exports = setmetatable({}, {
@@ -12,7 +12,7 @@ _G.LoadResourceFile = function(_, path)
     file:close()
     return content
 end
-dofile(root .. 'test/json.lua')
+dofile(root .. '.workspace/test/json.lua')
 dofile(root .. 'theme_loader.lua')
 dofile(root .. 'config.lua')
 dofile(root .. 'shared.lua')

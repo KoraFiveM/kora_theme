@@ -29,7 +29,7 @@ client_script '@kora_theme/client/bridge.lua'
 
 The bridge answers `kora_theme:ready`, forwards the player colour and font changes, and offers `KoraTheme.apply`. See [API reference](./api/index.md) and [Events](./events.md).
 
-Do not import the bridge in a resource whose frame is permanently shut down (a loading screen) or in headless apps that do not own a frame. The bundled `test/consumers.sh` enforces this for the Kora workspace: `kora_loading`, `kora_banking`, `kora_dispatch`, `kora_garages` and `kora_multijob` must not import it, and page consumers must declare the dependency. Bridge-free pages follow `theme.json` only (plus `window.KoraThemePagePrimary`).
+Do not import the bridge in a resource whose frame is permanently shut down (a loading screen) or in headless apps that do not own a frame. The bundled `.workspace/test/consumers.sh` enforces this for the Kora workspace: `kora_loading`, `kora_banking`, `kora_dispatch`, `kora_garages` and `kora_multijob` must not import it, and page consumers must declare the dependency. Bridge-free pages follow `theme.json` only (plus `window.KoraThemePagePrimary`).
 
 ## Scaling
 
