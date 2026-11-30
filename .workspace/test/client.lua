@@ -1,4 +1,4 @@
-local root = debug.getinfo(1, 'S').source:sub(2):match('(.*/)') .. '../'
+local root = debug.getinfo(1, 'S').source:sub(2):match('(.*/)') .. '../../'
 local callbacks, commands, handlers, events, messages, focus = {}, {}, {}, {}, {}, {}
 local kvp = { ['kora_theme:playerTheme'] = '#7c3aed' }
 local registered = {}
@@ -26,7 +26,7 @@ _G.TriggerEvent = function(name, ...) events[#events + 1] = { name = name, args 
 _G.SendNUIMessage = function(message) messages[#messages + 1] = message end
 _G.SetNuiFocus = function(keyboard, cursor) focus[#focus + 1] = { keyboard, cursor } end
 
-dofile(root .. 'test/json.lua')
+dofile(root .. '.workspace/test/json.lua')
 dofile(root .. 'theme_loader.lua')
 dofile(root .. 'config.lua')
 dofile(root .. 'shared.lua')

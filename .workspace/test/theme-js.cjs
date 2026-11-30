@@ -7,10 +7,10 @@ let fetches = 0
 let readyPings = 0
 let catalogFetches = 0
 let readyFonts
-const catalog = JSON.parse(require("node:fs").readFileSync(path.join(__dirname, "..", "fonts", "catalog.json"), "utf8"))
+const catalog = JSON.parse(require("node:fs").readFileSync(path.join(__dirname, "..", "..", "fonts", "catalog.json"), "utf8"))
 const stackOf = (id) => catalog.fonts.find((font) => font.id === id).stack
 // The browser loader must take every colour from theme.json, so the fixture is the real file.
-let themeJson = JSON.parse(require("node:fs").readFileSync(path.join(__dirname, "..", "theme.json"), "utf8"))
+let themeJson = JSON.parse(require("node:fs").readFileSync(path.join(__dirname, "..", "..", "theme.json"), "utf8"))
 
 global.document = {
   documentElement: {
@@ -36,7 +36,7 @@ global.fetch = async (url) => {
   return { ok: true, json: async () => themeJson }
 }
 
-require(path.join(__dirname, "..", "theme.js"))
+require(path.join(__dirname, "..", "..", "theme.js"))
 
 setImmediate(async () => {
   assert.equal(fetches, 1)
@@ -89,7 +89,7 @@ setImmediate(async () => {
   assert.equal(values.get("--primary"), "209.6 100% 55.9%", "an invalid page colour falls back to theme.json")
   window.KoraThemePagePrimary = null
 
-  assert.doesNotMatch(require("node:fs").readFileSync(path.join(__dirname, "..", "theme.js"), "utf8"), /#[0-9a-fA-F]{6}/)
+  assert.doesNotMatch(require("node:fs").readFileSync(path.join(__dirname, "..", "..", "theme.js"), "utf8"), /#[0-9a-fA-F]{6}/)
 
   // Default theme.json fonts leave theme.css in charge and skip the catalog.
   assert.equal(catalogFetches, 0)
@@ -135,8 +135,8 @@ setImmediate(async () => {
   readyFonts = { body: { id: "montserrat", stack: stackOf("montserrat"), source: "config" } }
   await window.KoraTheme.refresh()
   assert.equal(values.has("--font-sans"), false)
-  delete require.cache[require.resolve(path.join(__dirname, "..", "theme.js"))]
-  require(path.join(__dirname, "..", "theme.js"))
+  delete require.cache[require.resolve(path.join(__dirname, "..", "..", "theme.js"))]
+  require(path.join(__dirname, "..", "..", "theme.js"))
   await new Promise((resolve) => setImmediate(resolve))
   assert.equal(values.get("--font-sans"), stackOf("montserrat"))
   assert.equal(values.get("--font-heading"), stackOf("montserrat"))

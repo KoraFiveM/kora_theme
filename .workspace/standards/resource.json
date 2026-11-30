@@ -16,17 +16,17 @@
       "fxmanifest.lua"
     ],
     "test": [
-      "test/bridge.lua",
-      "test/client.lua",
-      "test/config.lua",
-      "test/json.lua",
-      "test/theme.lua"
+      ".workspace/test/bridge.lua",
+      ".workspace/test/client.lua",
+      ".workspace/test/config.lua",
+      ".workspace/test/json.lua",
+      ".workspace/test/theme.lua"
     ]
   },
   "exclude": [
     ".git/*",
     ".github/*",
-    ".standards/*",
+    ".workspace/standards/*",
     "node_modules/*",
     "**/node_modules/*",
     "vendor/*",
