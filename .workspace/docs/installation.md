@@ -47,8 +47,6 @@ shared_scripts {
 }
 
 client_script 'client/main.lua'
-
-qa_feature '.workspace/qa/*.feature'
 ```
 
 - `vite-plugin.mjs` is a Vite dev-server plugin (not loaded by the manifest) that a consumer's own web project can import to serve `theme.css`/`theme.js`/`theme.json`/fonts from this resource's NUI origin during `vite dev`, and to version `theme.js`'s URL so a stale cached copy isn't retained across reconnects in production.

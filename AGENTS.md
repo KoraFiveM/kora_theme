@@ -1,6 +1,6 @@
 # kora_theme agent guide
 
-`kora_theme` is the shared design system for Kora NUI resources: `theme.json` (single source of colours, shape and fonts), `theme.css`/`theme.js` (browser runtime), `fonts/` (bundled OFL fonts and `catalog.json`), `theme_loader.lua`/`config.lua`/`shared.lua` (shared Lua: loader, behaviour config, token exports), `client/main.lua` (`/theme` command and picker), `client/bridge.lua` (imported by consumers), `web/` (picker UI), `vite-plugin.mjs`, `.workspace/test/` (offline tests) and `.workspace/qa/` (kora_qa feature files).
+`kora_theme` is the shared design system for Kora NUI resources: `theme.json` (single source of colours, shape and fonts), `theme.css`/`theme.js` (browser runtime), `fonts/` (bundled OFL fonts and `catalog.json`), `theme_loader.lua`/`config.lua`/`shared.lua` (shared Lua: loader, behaviour config, token exports), `client/main.lua` (`/theme` command and picker), `client/bridge.lua` (imported by consumers), `web/` (picker UI), `vite-plugin.mjs` and `.workspace/test/` (offline tests).
 
 ## Documentation
 
