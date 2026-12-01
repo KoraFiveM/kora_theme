@@ -27,9 +27,9 @@ for resource in $consumers; do
     || fail "kora_theme must be ensured before $resource"
 done
 ox_lib_ensure_count=$(awk '$1 == "ensure" && $2 == "ox_lib" { count++ } END { print count + 0 }' "$workspace/server.cfg")
-[ "$ox_lib_ensure_count" -eq 0 ] || fail "server.cfg must not ensure optional ox_lib"
+[ "$ox_lib_ensure_count" -eq 0 ] || fail "server.cfg must not ensure ox_lib (kora_lib hosts it)"
 ox_lib_resource_count=$(find "$workspace/resources" -mindepth 2 -maxdepth 2 -type d -name ox_lib | wc -l)
-[ "$ox_lib_resource_count" -eq 1 ] || fail "resources must contain exactly one ox_lib compatibility resource"
+[ "$ox_lib_resource_count" -eq 0 ] || fail "resources must not contain an ox_lib resource (kora_lib hosts it)"
 grep -Pzq ':where\(html, body\) \{[^}]*background:[[:space:]]*transparent[[:space:]]*!important' "$resources/kora_theme/theme.css" \
   || fail "kora_theme must keep document bodies transparent"
 ! grep -Eq 'color-scheme:[[:space:]]*dark' "$resources/kora_theme/theme.css" \
