@@ -6,7 +6,7 @@ sidebar_position: 3
 
 # How to use
 
-Players interact with Kora Theme through one command, `/theme`, which opens a colour picker. Every other resource's NUI simply loads `theme.css`/`theme.js` and, optionally, `client/bridge.lua` to read resolved tokens from Lua.
+Players interact with Kora Theme through one command, `/theme`, which opens a colour picker. Every other resource's NUI loads `theme.css`/`theme.js` and, optionally, `client/bridge.lua` to read resolved tokens from Lua.
 
 ## Player walkthrough
 
