@@ -23,12 +23,24 @@ KoraThemeConfig = {
 }
 
 local FONT_FIELDS = {
-    { slot = 'body', label = 'Body font', default = 'Built-in (Inter / system)',
-        description = 'Font for ordinary text in every Kora UI.' },
-    { slot = 'heading', label = 'Heading font', default = 'Same as body font',
-        description = 'Font for titles and headings in every Kora UI.' },
-    { slot = 'mono', label = 'Monospace font', default = 'Built-in (system monospace)',
-        description = 'Font for codes, numbers and other fixed-width text in every Kora UI.' },
+    {
+        slot = 'body',
+        label = 'Body font',
+        default = 'Built-in (Inter / system)',
+        description = 'Font for ordinary text in every Kora UI.',
+    },
+    {
+        slot = 'heading',
+        label = 'Heading font',
+        default = 'Same as body font',
+        description = 'Font for titles and headings in every Kora UI.',
+    },
+    {
+        slot = 'mono',
+        label = 'Monospace font',
+        default = 'Built-in (system monospace)',
+        description = 'Font for codes, numbers and other fixed-width text in every Kora UI.',
+    },
 }
 
 -- Builds the /config descriptors for KoraThemeConfig.fonts. The dropdown lists
@@ -46,20 +58,33 @@ local function fontDescriptors(bridge)
             { value = 'default', label = field.default },
         }
         for _, font in ipairs(catalog) do
-            if kind == 'sans' or font.kind == kind then options[#options + 1] = { value = font.id, label = font.label } end
+            if kind == 'sans' or font.kind == kind then
+                options[#options + 1] = { value = font.id, label = font.label }
+            end
         end
         local selected = fonts[field.slot]
         local valid = false
-        for _, option in ipairs(options) do valid = valid or option.value == selected end
+        for _, option in ipairs(options) do
+            valid = valid or option.value == selected
+        end
         descriptors[field.slot] = bridge.enum(valid and selected or 'theme', {
-            label = field.label, options = options, live = true,
-            description = field.description .. ' Server default follows theme.json; changes apply to open UIs immediately.',
+            label = field.label,
+            options = options,
+            live = true,
+            description = field.description
+                .. ' Server default follows theme.json; changes apply to open UIs immediately.',
         })
-        descriptors.custom[field.slot] = bridge.string(type(custom[field.slot]) == 'string' and custom[field.slot] or '', {
-            label = ('Custom %s family'):format(field.label:lower()),
-            description = ('Optional CSS font-family list such as "Arial, sans-serif" that overrides the %s choice. The font must be installed on the player\'s PC or bundled in kora_theme/fonts. Only letters, digits, spaces, commas, quotes and hyphens are allowed; leave empty to use the dropdown.'):format(field.label:lower()),
-            maxLength = 200, pattern = '^[%w ,\'"%-]*$', live = true, advanced = true,
-        })
+        descriptors.custom[field.slot] =
+            bridge.string(type(custom[field.slot]) == 'string' and custom[field.slot] or '', {
+                label = ('Custom %s family'):format(field.label:lower()),
+                description = ('Optional CSS font-family list such as "Arial, sans-serif" that overrides the %s choice. The font must be installed on the player\'s PC or bundled in kora_theme/fonts. Only letters, digits, spaces, commas, quotes and hyphens are allowed; leave empty to use the dropdown.'):format(
+                    field.label:lower()
+                ),
+                maxLength = 200,
+                pattern = '^[%w ,\'"%-]*$',
+                live = true,
+                advanced = true,
+            })
     end
     return descriptors
 end
@@ -67,7 +92,9 @@ end
 local function announceFonts()
     -- Each consumer's bridge.lua listens for this local event and forwards the
     -- resolved fonts to its own NUI frame.
-    if type(TriggerEvent) == 'function' then TriggerEvent('kora_theme:fontsChanged') end
+    if type(TriggerEvent) == 'function' then
+        TriggerEvent('kora_theme:fontsChanged')
+    end
 end
 
 -- kora_lib depends on kora_theme, so this resource cannot declare kora_lib as a normal
@@ -76,7 +103,9 @@ end
 -- table without creating a startup cycle.
 local function registerConfiguration()
     local source = LoadResourceFile and LoadResourceFile('kora_lib', 'modules/config/consumer.lua')
-    if type(source) ~= 'string' or source == '' then return false end
+    if type(source) ~= 'string' or source == '' then
+        return false
+    end
 
     local factory, loadError = load(source, '@@kora_lib/modules/config/consumer.lua', 't', _ENV)
     if not factory then
@@ -94,7 +123,9 @@ local function registerConfiguration()
         bridge.onChange('fonts.custom.' .. field.slot, announceFonts)
     end
     local values = {}
-    for key, value in pairs(KoraThemeConfig) do values[key] = value end
+    for key, value in pairs(KoraThemeConfig) do
+        values[key] = value
+    end
     values.fonts = fontDescriptors(bridge)
     KoraThemeConfig = bridge.adopt(values)
     return true
@@ -112,6 +143,8 @@ if type(GetResourceState) == 'function' and GetResourceState('kora_lib') == 'sta
     deferRegistration()
 elseif type(AddEventHandler) == 'function' then
     AddEventHandler('onResourceStart', function(resource)
-        if resource == 'kora_lib' then deferRegistration() end
+        if resource == 'kora_lib' then
+            deferRegistration()
+        end
     end)
 end
