@@ -7,12 +7,20 @@ local playerOverride
 KoraTheme = KoraTheme or {}
 
 local function effectiveOverrides()
-    if not playerOverride then return currentOverrides end
-    if type(currentOverrides) == 'string' then return currentOverrides end
-    if type(currentOverrides) ~= 'table' then return playerOverride end
+    if not playerOverride then
+        return currentOverrides
+    end
+    if type(currentOverrides) == 'string' then
+        return currentOverrides
+    end
+    if type(currentOverrides) ~= 'table' then
+        return playerOverride
+    end
 
     local merged = { primary = playerOverride }
-    for key, value in pairs(currentOverrides) do merged[key] = value end
+    for key, value in pairs(currentOverrides) do
+        merged[key] = value
+    end
     return merged
 end
 
@@ -27,7 +35,9 @@ local function tokens()
     local ok, result = pcall(function()
         return exports[PROVIDER]:getTokens(effectiveOverrides())
     end)
-    if ok and type(result) == 'table' then return result end
+    if ok and type(result) == 'table' then
+        return result
+    end
     print(('[%s] could not read kora_theme tokens: %s'):format(GetCurrentResourceName(), tostring(result)))
     return {}
 end
@@ -80,7 +90,9 @@ AddEventHandler('kora_theme:playerThemeChanged', function()
 end)
 
 AddEventHandler('onClientResourceStart', function(resource)
-    if resource ~= PROVIDER then return end
+    if resource ~= PROVIDER then
+        return
+    end
     SetTimeout(0, function()
         readPlayerOverride()
         KoraTheme.refresh()
