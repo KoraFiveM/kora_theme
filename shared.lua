@@ -3,13 +3,23 @@ local SHAPE = type(KoraThemeFile) == 'table' and KoraThemeFile.shape or {}
 -- Same values as theme.js; "none" is a zero shadow so it stays valid inside comma lists.
 local SHADOWS = ({
     none = { low = '0 0 #0000', floating = '0 0 #0000', modal = '0 0 #0000' },
-    soft = { low = '0 2px 8px rgb(0 0 0 / 24%)', floating = '0 10px 28px rgb(0 0 0 / 40%)', modal = '0 20px 56px rgb(0 0 0 / 50%)' },
-})[SHAPE.shadows] or { low = '0 4px 12px rgb(0 0 0 / 28%)', floating = '0 12px 32px rgb(0 0 0 / 42%)', modal = '0 24px 64px rgb(0 0 0 / 55%)' }
+    soft = {
+        low = '0 2px 8px rgb(0 0 0 / 24%)',
+        floating = '0 10px 28px rgb(0 0 0 / 40%)',
+        modal = '0 20px 56px rgb(0 0 0 / 50%)',
+    },
+})[SHAPE.shadows] or {
+    low = '0 4px 12px rgb(0 0 0 / 28%)',
+    floating = '0 12px 32px rgb(0 0 0 / 42%)',
+    modal = '0 24px 64px rgb(0 0 0 / 55%)',
+}
 
 local warned = {}
 
 local function warnOnce(key, message)
-    if warned[key] then return end
+    if warned[key] then
+        return
+    end
     warned[key] = true
     print(('[kora_theme] %s'):format(message))
 end
@@ -25,7 +35,9 @@ end
 -- Fixed precision, then trimmed: tostring() can expose float noise such as
 -- 0.54999999999996 for 0.55, which theme.js would print as 0.55.
 local function numberString(value)
-    if value == math.floor(value) then return tostring(math.floor(value)) end
+    if value == math.floor(value) then
+        return tostring(math.floor(value))
+    end
     local text = ('%.4f'):format(value):gsub('0+$', ''):gsub('%.$', '')
     return text
 end
@@ -59,15 +71,23 @@ end
 
 local function hslToken(hex, alpha, lightnessOffset)
     local h, s, l = hslFromHex(hex)
-    if lightnessOffset then l = round1(math.max(0, math.min(100, l + lightnessOffset))) end
+    if lightnessOffset then
+        l = round1(math.max(0, math.min(100, l + lightnessOffset)))
+    end
     local value = ('%s %s%% %s%%'):format(numberString(h), numberString(s), numberString(l))
-    if alpha then value = ('%s / %s'):format(value, numberString(alpha)) end
+    if alpha then
+        value = ('%s / %s'):format(value, numberString(alpha))
+    end
     return value
 end
 
 local function relativeLuminance(hex)
     local red, green, blue
-    if type(hex) == 'number' then red, green, blue = hex, hex, hex else red, green, blue = rgbFromHex(hex) end
+    if type(hex) == 'number' then
+        red, green, blue = hex, hex, hex
+    else
+        red, green, blue = rgbFromHex(hex)
+    end
     local function channel(value)
         value = value / 255
         return value <= 0.03928 and value / 12.92 or ((value + 0.055) / 1.055) ^ 2.4
@@ -86,14 +106,21 @@ local function contrastToken(hex)
 end
 
 local function resolveColours(overrides)
-    if type(overrides) == 'string' then overrides = { primary = overrides } end
-    if type(overrides) ~= 'table' then overrides = {} end
+    if type(overrides) == 'string' then
+        overrides = { primary = overrides }
+    end
+    if type(overrides) ~= 'table' then
+        overrides = {}
+    end
 
     local colours = {}
     for key in pairs(COLOURS) do
         local value = overrides[key]
         if value ~= nil and not validHex(value) then
-            warnOnce(('override:%s:%s'):format(key, tostring(value)), ('Theme override %q must be #RRGGBB; ignoring it.'):format(key))
+            warnOnce(
+                ('override:%s:%s'):format(key, tostring(value)),
+                ('Theme override %q must be #RRGGBB; ignoring it.'):format(key)
+            )
             value = nil
         end
         colours[key] = value and value:upper() or COLOURS[key]
@@ -110,23 +137,38 @@ end
 -- (stack nil for "default") and where it came from.
 local function chooseFont(slot, kind)
     local file = fontFile()
-    local configured = type(KoraThemeConfig) == 'table' and type(KoraThemeConfig.fonts) == 'table' and KoraThemeConfig.fonts or {}
+    local configured = type(KoraThemeConfig) == 'table'
+            and type(KoraThemeConfig.fonts) == 'table'
+            and KoraThemeConfig.fonts
+        or {}
     local custom = type(configured.custom) == 'table' and configured.custom[slot] or nil
     if type(custom) == 'string' and custom:match('%S') then
         local font = file and file.resolveFont(custom, kind)
-        if font then return font, 'config' end
-        warnOnce(('font:%s:%s'):format(slot, custom), ('Custom %s font %q is not a plain font-family list; ignoring it.'):format(slot, custom))
+        if font then
+            return font, 'config'
+        end
+        warnOnce(
+            ('font:%s:%s'):format(slot, custom),
+            ('Custom %s font %q is not a plain font-family list; ignoring it.'):format(slot, custom)
+        )
     end
     local choice = configured[slot]
     if type(choice) == 'string' and choice ~= 'theme' then
         local font = file and file.resolveFont(choice, kind)
-        if font then return font, 'config' end
-        warnOnce(('font:%s:%s'):format(slot, choice), ('Configured %s font %q is unknown; ignoring it.'):format(slot, choice))
+        if font then
+            return font, 'config'
+        end
+        warnOnce(
+            ('font:%s:%s'):format(slot, choice),
+            ('Configured %s font %q is unknown; ignoring it.'):format(slot, choice)
+        )
     end
     local fileValue = file and file.fonts and file.fonts[slot]
     if fileValue and fileValue ~= 'default' then
         local font = file.resolveFont(fileValue, kind)
-        if font then return font, 'theme.json' end
+        if font then
+            return font, 'theme.json'
+        end
     end
     return { id = 'default', label = 'Default' }, 'default'
 end

@@ -2,14 +2,26 @@
 -- font choice, plus fonts/catalog.json, the list of bundled fonts. Runs first in
 -- both the server and client VM; config.lua and shared.lua read the result from
 -- KoraThemeFile instead of keeping their own palette or font list.
---
 -- EMERGENCY is used only when theme.json is missing or invalid, and a warning
 -- is printed whenever it is. Edit theme.json, never this table.
 local EMERGENCY = {
-    background = '#101010', surface = '#171717', surfacePopover = '#1B1B1B', surfaceRaised = '#242424',
-    surfaceHover = '#2A2A2A', foreground = '#F5F5F5', mutedForeground = '#949494', border = '#343434',
-    borderStrong = '#444444', control = '#666666', controlHover = '#7A7A7A', primary = '#95FF00',
-    success = '#22C55E', warning = '#F59E0B', danger = '#EF4444', info = '#D4D4D4', armour = '#3B9EFF',
+    background = '#101010',
+    surface = '#171717',
+    surfacePopover = '#1B1B1B',
+    surfaceRaised = '#242424',
+    surfaceHover = '#2A2A2A',
+    foreground = '#F5F5F5',
+    mutedForeground = '#949494',
+    border = '#343434',
+    borderStrong = '#444444',
+    control = '#666666',
+    controlHover = '#7A7A7A',
+    primary = '#95FF00',
+    success = '#22C55E',
+    warning = '#F59E0B',
+    danger = '#EF4444',
+    info = '#D4D4D4',
+    armour = '#3B9EFF',
 }
 
 -- Used only when fonts/catalog.json is missing or invalid. These are the
@@ -29,7 +41,9 @@ local function validHex(value)
 end
 
 local colours = {}
-for key, value in pairs(EMERGENCY) do colours[key] = value end
+for key, value in pairs(EMERGENCY) do
+    colours[key] = value
+end
 local presets, name = {}, nil
 local source = 'emergency'
 local themeData
@@ -53,10 +67,17 @@ else
             if validHex(value) then
                 colours[key] = value:upper()
             else
-                warn(('theme.json colour %q must be #RRGGBB; using the emergency default %s.'):format(key, EMERGENCY[key]))
+                warn(
+                    ('theme.json colour %q must be #RRGGBB; using the emergency default %s.'):format(
+                        key,
+                        EMERGENCY[key]
+                    )
+                )
             end
         end
-        if type(data.name) == 'string' and data.name ~= '' then name = data.name end
+        if type(data.name) == 'string' and data.name ~= '' then
+            name = data.name
+        end
         if type(data.presets) == 'table' then
             for _, preset in ipairs(data.presets) do
                 if type(preset) == 'table' and type(preset.label) == 'string' and validHex(preset.colour) then
@@ -79,13 +100,24 @@ if not catalogOk or type(catalogData) ~= 'table' or type(catalogData.fonts) ~= '
 else
     if type(catalogData.defaults) == 'table' then
         for kind in pairs(fontDefaults) do
-            if type(catalogData.defaults[kind]) == 'string' then fontDefaults[kind] = catalogData.defaults[kind] end
+            if type(catalogData.defaults[kind]) == 'string' then
+                fontDefaults[kind] = catalogData.defaults[kind]
+            end
         end
     end
     for _, font in ipairs(catalogData.fonts) do
-        if type(font) == 'table' and type(font.id) == 'string' and font.id:match('^[a-z0-9][a-z0-9-]*$') and font.id ~= 'default'
-            and type(font.label) == 'string' and type(font.stack) == 'string' and fontDefaults[font.kind] and not catalogById[font.id] then
-            local entry = { id = font.id, label = font.label, kind = font.kind, family = font.family, stack = font.stack }
+        if
+            type(font) == 'table'
+            and type(font.id) == 'string'
+            and font.id:match('^[a-z0-9][a-z0-9-]*$')
+            and font.id ~= 'default'
+            and type(font.label) == 'string'
+            and type(font.stack) == 'string'
+            and fontDefaults[font.kind]
+            and not catalogById[font.id]
+        then
+            local entry =
+                { id = font.id, label = font.label, kind = font.kind, family = font.family, stack = font.stack }
             catalog[#catalog + 1] = entry
             catalogById[entry.id] = entry
         end
@@ -96,10 +128,16 @@ end
 -- commas, quotes and hyphens, with balanced quotes. This rejects ; { } ( ) < >
 -- and so url(...), var(...) and anything else that could escape the value.
 local function sanitiseFamily(value)
-    if type(value) ~= 'string' then return nil end
+    if type(value) ~= 'string' then
+        return nil
+    end
     value = value:match('^%s*(.-)%s*$')
-    if value == '' or #value > 200 or not value:match('^[%w ,\'"%-]+$') or not value:match('%a') then return nil end
-    if select(2, value:gsub('"', '')) % 2 ~= 0 or select(2, value:gsub("'", '')) % 2 ~= 0 then return nil end
+    if value == '' or #value > 200 or not value:match('^[%w ,\'"%-]+$') or not value:match('%a') then
+        return nil
+    end
+    if select(2, value:gsub('"', '')) % 2 ~= 0 or select(2, value:gsub("'", '')) % 2 ~= 0 then
+        return nil
+    end
     return value
 end
 
@@ -107,12 +145,20 @@ end
 ---a kind ('sans' or 'mono'). Returns { id, label, stack } or nil when invalid.
 ---"default" has no stack of its own; callers apply the slot default.
 local function resolveFont(value, kind)
-    if value == 'default' then return { id = 'default', label = 'Default' } end
-    if type(value) ~= 'string' then return nil end
+    if value == 'default' then
+        return { id = 'default', label = 'Default' }
+    end
+    if type(value) ~= 'string' then
+        return nil
+    end
     local font = catalogById[value:lower()]
-    if font then return { id = font.id, label = font.label, stack = font.stack } end
+    if font then
+        return { id = font.id, label = font.label, stack = font.stack }
+    end
     local family = sanitiseFamily(value)
-    if not family then return nil end
+    if not family then
+        return nil
+    end
     return { id = 'custom', label = family, stack = ('%s, %s'):format(family, fontDefaults[kind] or fontDefaults.sans) }
 end
 
@@ -127,7 +173,11 @@ elseif configuredFonts then
             if resolveFont(value, kind) then
                 fonts[slot] = value
             else
-                warn(('theme.json font %q must be "default", a fonts/catalog.json id or a plain font-family list; using the default.'):format(slot))
+                warn(
+                    ('theme.json font %q must be "default", a fonts/catalog.json id or a plain font-family list; using the default.'):format(
+                        slot
+                    )
+                )
             end
         end
     end

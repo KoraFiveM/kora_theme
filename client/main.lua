@@ -1,15 +1,23 @@
 local PLAYER_THEME = type(KoraThemeConfig) == 'table' and KoraThemeConfig.playerTheme or {}
 local ENABLED = PLAYER_THEME.enabled ~= false
-local COMMAND = type(PLAYER_THEME.command) == 'string' and PLAYER_THEME.command ~= '' and PLAYER_THEME.command or 'theme'
-local KVP_KEY = type(PLAYER_THEME.kvpKey) == 'string' and PLAYER_THEME.kvpKey ~= '' and PLAYER_THEME.kvpKey or 'kora_theme:playerTheme'
+local COMMAND = type(PLAYER_THEME.command) == 'string' and PLAYER_THEME.command ~= '' and PLAYER_THEME.command
+    or 'theme'
+local KVP_KEY = type(PLAYER_THEME.kvpKey) == 'string' and PLAYER_THEME.kvpKey ~= '' and PLAYER_THEME.kvpKey
+    or 'kora_theme:playerTheme'
 local pickerOpen = false
 local selectedColour
 
 local function normaliseHex(value)
-    if type(value) ~= 'string' then return nil end
+    if type(value) ~= 'string' then
+        return nil
+    end
     value = value:match('^%s*(.-)%s*$')
-    if value:sub(1, 1) ~= '#' and value:match('^%x%x%x%x%x%x$') then value = '#' .. value end
-    if not value:match('^#%x%x%x%x%x%x$') then return nil end
+    if value:sub(1, 1) ~= '#' and value:match('^%x%x%x%x%x%x$') then
+        value = '#' .. value
+    end
+    if not value:match('^#%x%x%x%x%x%x$') then
+        return nil
+    end
     return value:upper()
 end
 
@@ -29,19 +37,27 @@ local function configuredPresets()
         end
     end
 
-    if type(KoraThemeFile) ~= 'table' then return presets end
+    if type(KoraThemeFile) ~= 'table' then
+        return presets
+    end
     add(KoraThemeFile.name or 'Server default', serverPrimary())
-    for _, preset in ipairs(KoraThemeFile.presets or {}) do add(preset.label, preset.colour) end
+    for _, preset in ipairs(KoraThemeFile.presets or {}) do
+        add(preset.label, preset.colour)
+    end
     return presets
 end
 
 local function getPlayerTheme()
-    if not ENABLED then return nil end
+    if not ENABLED then
+        return nil
+    end
     return selectedColour
 end
 
 local function resolvedFonts()
-    local ok, fonts = pcall(function() return exports[GetCurrentResourceName()]:getFonts() end)
+    local ok, fonts = pcall(function()
+        return exports[GetCurrentResourceName()]:getFonts()
+    end)
     return ok and type(fonts) == 'table' and fonts or nil
 end
 
@@ -64,7 +80,9 @@ local function announceChange()
 end
 
 local function setPlayerTheme(value)
-    if not ENABLED then return false, 'Player themes are disabled on this server.' end
+    if not ENABLED then
+        return false, 'Player themes are disabled on this server.'
+    end
 
     if value == nil or value == '' or value == 'reset' or value == 'default' then
         DeleteResourceKvp(KVP_KEY)
@@ -74,7 +92,9 @@ local function setPlayerTheme(value)
     end
 
     local colour = normaliseHex(value)
-    if not colour then return false, 'Use a six-digit hex colour such as #7C3AED, or reset.' end
+    if not colour then
+        return false, 'Use a six-digit hex colour such as #7C3AED, or reset.'
+    end
 
     SetResourceKvp(KVP_KEY, colour)
     selectedColour = colour
@@ -83,20 +103,26 @@ local function setPlayerTheme(value)
 end
 
 local function closePicker()
-    if not pickerOpen then return end
+    if not pickerOpen then
+        return
+    end
     pickerOpen = false
     SetNuiFocus(false, false)
     SendNUIMessage({ action = 'kora_theme:close' })
 end
 
 local function openPicker()
-    if pickerOpen then return end
+    if pickerOpen then
+        return
+    end
     pickerOpen = true
     SetNuiFocus(true, true)
     SendNUIMessage({ action = 'kora_theme:open', data = pickerState() })
 end
 
-if ENABLED then selectedColour = normaliseHex(GetResourceKvpString(KVP_KEY)) end
+if ENABLED then
+    selectedColour = normaliseHex(GetResourceKvpString(KVP_KEY))
+end
 
 exports('getPlayerTheme', getPlayerTheme)
 exports('setPlayerTheme', setPlayerTheme)
@@ -142,7 +168,9 @@ if ENABLED then
         end
 
         local lowered = value:lower()
-        if lowered == 'reset' or lowered == 'default' then value = 'reset' end
+        if lowered == 'reset' or lowered == 'default' then
+            value = 'reset'
+        end
         local ok, message = setPlayerTheme(value)
         if not ok then
             TriggerEvent('chat:addMessage', { args = { 'Theme', message } })
@@ -155,12 +183,18 @@ if ENABLED then
     -- suggestion when kora_chat becomes available instead of relying on startup
     -- order. kora_chat replaces the existing entry when it is already present.
     AddEventHandler('onClientResourceStart', function(resource)
-        if resource == 'kora_chat' then addChatSuggestion() end
+        if resource == 'kora_chat' then
+            addChatSuggestion()
+        end
     end)
 end
 
 AddEventHandler('onClientResourceStop', function(resource)
-    if resource ~= GetCurrentResourceName() then return end
+    if resource ~= GetCurrentResourceName() then
+        return
+    end
     closePicker()
-    if ENABLED then TriggerEvent('chat:removeSuggestion', '/' .. COMMAND) end
+    if ENABLED then
+        TriggerEvent('chat:removeSuggestion', '/' .. COMMAND)
+    end
 end)
